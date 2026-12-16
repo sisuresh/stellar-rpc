@@ -26,12 +26,19 @@ func signatures(hash xdr.Hash) []xdr.TransactionSignature {
 	var keyed xdr.Ed25519KeyedSignature
 	keyed.Ed25519 = *xdr.MustAddress(kp.Address()).Ed25519
 	copy(keyed.Signature[:], sig)
+	scope, err := xdr.NewSignatureScope(0)
+	if err != nil {
+		panic(err)
+	}
+	mlDsa := xdr.MlDsa65Signature{KeyId: hash, Scope: scope}
+	copy(mlDsa.Signature[:], sig)
 	return []xdr.TransactionSignature{
 		{
 			Type:   xdr.TransactionSignatureTypeTxSignatureLegacy,
 			Legacy: &xdr.DecoratedSignature{Hint: xdr.SignatureHint{1, 2, 3, 4}, Signature: sig},
 		},
 		{Type: xdr.TransactionSignatureTypeTxSignatureEd25519, Ed25519: &keyed},
+		{Type: xdr.TransactionSignatureTypeTxSignatureMlDsa65, MlDsa65: &mlDsa},
 	}
 }
 
