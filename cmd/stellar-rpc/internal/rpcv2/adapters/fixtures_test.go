@@ -21,6 +21,7 @@ import (
 	"github.com/stellar/stellar-rpc/cmd/stellar-rpc/internal/rpcv2/query"
 	"github.com/stellar/stellar-rpc/cmd/stellar-rpc/internal/rpcv2/rpcv2test"
 	"github.com/stellar/stellar-rpc/cmd/stellar-rpc/internal/rpcv2/stores/hotchunk"
+	"github.com/stellar/stellar-rpc/cmd/stellar-rpc/internal/v2env"
 )
 
 const testChunk = chunk.ID(5)
@@ -180,6 +181,32 @@ func feeBumpLCM(t *testing.T, seq uint32) ([]byte, xdr.Hash, xdr.Hash) {
 	}}
 	raw := rpcv2test.V2LCMBytes(t, seq, closeTimeFor(seq), []xdr.TransactionEnvelope{envelope}, processing)
 	return raw, outerHash, innerHash
+}
+
+// feeBumpV2LCM is feeBumpLCM for a CAP-0091 fee-bump case (see v2env.Cases).
+func feeBumpV2LCM(t *testing.T, seq uint32, c v2env.Case) []byte {
+	t.Helper()
+	opResults := []xdr.OperationResult{}
+	result := xdr.TransactionResult{
+		FeeCharged: 200,
+		Result: xdr.TransactionResultResult{
+			Code: xdr.TransactionResultCodeTxFeeBumpInnerSuccess,
+			InnerResultPair: &xdr.InnerTransactionResultPair{
+				TransactionHash: c.InnerHash,
+				Result: xdr.InnerTransactionResult{
+					Result: xdr.InnerTransactionResultResult{
+						Code:    xdr.TransactionResultCodeTxSuccess,
+						Results: &opResults,
+					},
+				},
+			},
+		},
+	}
+	processing := []xdr.TransactionResultMetaV1{{
+		Result:            xdr.TransactionResultPair{TransactionHash: c.OuterHash, Result: result},
+		TxApplyProcessing: xdr.TransactionMeta{V: 4, V4: &xdr.TransactionMetaV4{}},
+	}}
+	return rpcv2test.V2LCMBytes(t, seq, closeTimeFor(seq), []xdr.TransactionEnvelope{c.Envelope}, processing)
 }
 
 // lcmV1WithClassicTx builds a V1 LedgerCloseMeta — the shape full history

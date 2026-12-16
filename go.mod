@@ -171,3 +171,5 @@ require (
 // RoaringBitmap/roaring#566 and RoaringBitmap/roaring#572. It pins the
 // head of #572, which sits on #566 and on roaring's master.
 replace github.com/RoaringBitmap/roaring/v2 => github.com/tamirms/roaring/v2 v2.0.0-20261019091757-d5dd08cc80e5
+
+replace github.com/stellar/go-stellar-sdk => github.com/sisuresh/go v0.0.0-20261216061418-4fa067bd6f35

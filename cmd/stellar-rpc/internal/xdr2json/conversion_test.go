@@ -11,6 +11,8 @@ import (
 
 	"github.com/stellar/go-stellar-sdk/keypair"
 	"github.com/stellar/go-stellar-sdk/xdr"
+
+	"github.com/stellar/stellar-rpc/cmd/stellar-rpc/internal/v2env"
 )
 
 func TestConversion(t *testing.T) {
@@ -382,4 +384,23 @@ func TestConversionReadDepthLimit(t *testing.T) {
 
 	_, err = ConvertInterface(nestedScVec(maxConvertibleScVecNesting + 1))
 	require.ErrorContains(t, err, "depth limit exceeded")
+}
+
+func TestJSONConversionV2Envelopes(t *testing.T) {
+	tx := xdr.Transaction{
+		Fee:           100,
+		SeqNum:        1,
+		SourceAccount: xdr.MustMuxedAddress(keypair.MustRandom().Address()),
+	}
+	for _, c := range v2env.Cases(tx, "passphrase") {
+		t.Run(c.Name, func(t *testing.T) {
+			raw, err := c.Envelope.MarshalBinary()
+			require.NoError(t, err)
+			js, err := ConvertBytes(xdr.TransactionEnvelope{}, raw)
+			require.NoError(t, err)
+			back, err := ConvertJSON(xdr.TransactionEnvelope{}, js)
+			require.NoError(t, err)
+			require.Equal(t, raw, back)
+		})
+	}
 }

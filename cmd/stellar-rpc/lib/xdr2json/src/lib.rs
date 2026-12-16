@@ -180,7 +180,7 @@ pub unsafe extern "C" fn json_to_xdr(
         // The read direction bounds memory during decoding via Limited; the
         // parse direction can only bound it up front, before serde_json
         // materializes the whole value.
-        if json.len > DEFAULT_XDR_RW_LIMITS.len {
+        if json.len as u64 > DEFAULT_XDR_RW_LIMITS.len {
             return Err(anyhow!(
                 "JSON input is {} bytes, over the {}-byte limit",
                 json.len,

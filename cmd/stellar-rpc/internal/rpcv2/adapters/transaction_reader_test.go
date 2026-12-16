@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/stellar/go-stellar-sdk/keypair"
 	"github.com/stellar/go-stellar-sdk/network"
 	"github.com/stellar/go-stellar-sdk/xdr"
 
@@ -17,6 +18,7 @@ import (
 	"github.com/stellar/stellar-rpc/cmd/stellar-rpc/internal/rpcv2/query"
 	"github.com/stellar/stellar-rpc/cmd/stellar-rpc/internal/rpcv2/rpcv2test"
 	"github.com/stellar/stellar-rpc/cmd/stellar-rpc/internal/store"
+	"github.com/stellar/stellar-rpc/cmd/stellar-rpc/internal/v2env"
 )
 
 func TestGetTransaction_HotHit(t *testing.T) {
@@ -233,6 +235,36 @@ func TestGetTransaction_FeeBumpByEitherHash(t *testing.T) {
 		assert.True(t, got.FeeBump)
 		assert.Equal(t, outerHash.HexString(), got.TransactionHash,
 			"an inner-hash lookup still reports the outer (result-pair) hash, matching v1")
+	}
+}
+
+func TestGetTransaction_FeeBumpV2ByEitherHash(t *testing.T) {
+	tx := xdr.Transaction{
+		Fee:           100,
+		SourceAccount: xdr.MustMuxedAddress(keypair.MustRandom().Address()),
+	}
+	for _, c := range v2env.Cases(tx, network.PublicNetworkPassphrase) {
+		if !c.FeeBump {
+			continue
+		}
+		t.Run(c.Name, func(t *testing.T) {
+			cat := openTestCatalog(t)
+			r := query.NewRegistry(cat, geometry.NewRetention(0, testChunk))
+			seedHotChunkLCMs(t, cat, r, testChunk, feeBumpV2LCM(t, testChunk.FirstLedger(), c))
+			r.SetLatestLedger(testChunk.FirstLedger(), query.CloseTimeAt(closeTimeFor(testChunk.FirstLedger())))
+			reader := NewTransactionReader(network.PublicNetworkPassphrase, nil)
+			ctx := viewCtx(t, r)
+			want, err := c.Envelope.MarshalBinary()
+			require.NoError(t, err)
+
+			for _, hash := range []xdr.Hash{c.OuterHash, c.InnerHash} {
+				got, err := reader.GetTransaction(ctx, hash)
+				require.NoError(t, err)
+				assert.True(t, got.FeeBump)
+				assert.Equal(t, c.OuterHash.HexString(), got.TransactionHash)
+				assert.Equal(t, want, got.Envelope)
+			}
+		})
 	}
 }
 

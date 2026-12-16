@@ -323,7 +323,7 @@ fn preflight_restore_op(
 fn encode(v: &impl WriteXdr, remaining: &mut usize) -> Result<Vec<u8>> {
     let limits = Limits {
         depth: DEFAULT_XDR_RW_LIMITS.depth,
-        len: *remaining,
+        len: *remaining as _,
     };
     let xdr = v.to_xdr(limits).map_err(|e| match e {
         XdrError::LengthLimitExceeded => {

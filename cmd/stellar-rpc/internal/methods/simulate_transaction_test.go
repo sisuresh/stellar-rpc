@@ -66,7 +66,7 @@ func TestReadSimulationInput(t *testing.T) {
 		}
 		require.Equal(t, marshal(source.ToAccountId()), []byte(in.source))
 	}
-	require.Len(t, envelopeTypes, 3)
+	require.Len(t, envelopeTypes, 5)
 }
 
 func TestReadSimulationInputLargeArgument(t *testing.T) {
