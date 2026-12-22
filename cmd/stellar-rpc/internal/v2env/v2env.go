@@ -23,13 +23,9 @@ func signatures(hash xdr.Hash) []xdr.TransactionSignature {
 	if err != nil {
 		panic(err)
 	}
-	scope, err := xdr.NewSignatureScope(0)
-	if err != nil {
-		panic(err)
-	}
-	keyed := xdr.Ed25519KeyedSignature{Ed25519: *xdr.MustAddress(kp.Address()).Ed25519, Scope: scope}
+	keyed := xdr.Ed25519KeyedSignature{Ed25519: *xdr.MustAddress(kp.Address()).Ed25519}
 	copy(keyed.Signature[:], sig)
-	mlDsa := xdr.MlDsa65Signature{KeyId: hash, Scope: scope}
+	mlDsa := xdr.MlDsa65Signature{KeyId: hash}
 	copy(mlDsa.Signature[:], sig)
 	return []xdr.TransactionSignature{
 		{
