@@ -8,7 +8,7 @@ import (
 )
 
 // Case is a V2 envelope with the hashes it must have: the CAP leaves hashing
-// unchanged, so they equal those of the V1 / legacy fee-bump equivalents.
+// unchanged, so they equal those of the V1 equivalents.
 type Case struct {
 	Name      string
 	Envelope  xdr.TransactionEnvelope
@@ -25,14 +25,12 @@ func signatures(hash xdr.Hash) []xdr.TransactionSignature {
 	}
 	keyed := xdr.Ed25519KeyedSignature{Ed25519: *xdr.MustAddress(kp.Address()).Ed25519}
 	copy(keyed.Signature[:], sig)
+	preimage := []byte("preimage")
 	mlDsa := xdr.MlDsa65Signature{KeyId: hash}
 	copy(mlDsa.Signature[:], sig)
 	return []xdr.TransactionSignature{
-		{
-			Type:   xdr.TransactionSignatureTypeTxSignatureLegacy,
-			Legacy: &xdr.DecoratedSignature{Hint: xdr.SignatureHint{1, 2, 3, 4}, Signature: sig},
-		},
 		{Type: xdr.TransactionSignatureTypeTxSignatureEd25519, Ed25519: &keyed},
+		{Type: xdr.TransactionSignatureTypeTxSignatureHashX, Preimage: &preimage},
 		{Type: xdr.TransactionSignatureTypeTxSignatureMlDsa65, MlDsa65: &mlDsa},
 	}
 }

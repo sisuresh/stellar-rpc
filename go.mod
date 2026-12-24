@@ -173,4 +173,4 @@ require (
 // head of #572, which sits on #566 and on roaring's master.
 replace github.com/RoaringBitmap/roaring/v2 => github.com/tamirms/roaring/v2 v2.0.0-20261019091757-d5dd08cc80e5
 
-replace github.com/stellar/go-stellar-sdk => github.com/sisuresh/go v0.0.0-20261222031056-aa98e384a3cb
+replace github.com/stellar/go-stellar-sdk => github.com/sisuresh/go v0.0.0-20261223235339-014475aaa44d

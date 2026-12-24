@@ -22,7 +22,7 @@ version = "=30.0.0"
 package = "soroban-env-host"
 version = "=31.0.0"
 git = "https://github.com/sisuresh/rs-stellar-contract-env"
-rev = "ef338ea367bc2765d7c4e958c0aadfc74eb95f0f"
+rev = "d3b48bde259715e3e7749f127af44ca2ff249e69"
 
 [workspace.dependencies.soroban-simulation-prev]
 package = "soroban-simulation"
@@ -32,14 +32,14 @@ version = "=30.0.0"
 package = "soroban-simulation"
 version = "=31.0.0"
 git = "https://github.com/sisuresh/rs-stellar-contract-env"
-rev = "ef338ea367bc2765d7c4e958c0aadfc74eb95f0f"
+rev = "d3b48bde259715e3e7749f127af44ca2ff249e69"
 features = ["unstable-next-api"]
 
 [workspace.dependencies.stellar-xdr]
 # The stellar-xdr release soroban-env-host-curr depends on.
 version = "=30.0.0"
 git = "https://github.com/sisuresh/rs-stellar-xdr"
-rev = "6613be4497847f121c08ef38187a21fda4e1a7ea"
+rev = "724cdf1d619135cb0366e07705e13faed766ffcd"
 # `serde`: `Serialize`/`Deserialize` on every XDR type, the XDR-to-JSON direction of xdr2json.
 # `type_enum`: the `Type`/`TypeVariant` reflection enums xdr2json walks (opt-in since v27).
 # `serde_json`: `Type::from_json`, the JSON-to-XDR direction of xdr2json.
